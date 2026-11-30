@@ -1,0 +1,16 @@
+{
+  "name": "POS & ERP demo",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "hostRequirements": { "cpus": 2 },
+  "forwardPorts": [4000],
+  "portsAttributes": {
+    "4000": { "label": "POS & ERP", "onAutoForward": "silent" }
+  },
+  "containerEnv": {
+    "HOST": "0.0.0.0",
+    "TRUST_PROXY": "1",
+    "NODE_ENV": "production"
+  },
+  "postCreateCommand": "npm ci --no-audit --no-fund && npm run build",
+  "postStartCommand": "bash .devcontainer/start.sh"
+}

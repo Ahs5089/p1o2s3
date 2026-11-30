@@ -34,6 +34,8 @@ To let other counters on the LAN use the server, run `set HOST=0.0.0.0` before `
 
 **Option B — always-on link (Render free web service).** Put this folder in a GitHub repository, then on render.com choose *New → Blueprint* and pick the repository. `render.yaml` holds all the settings. Free services sleep after 15 minutes without visitors and take about a minute to wake. The database is temporary, so it resets to fresh demo data whenever the service restarts or wakes. That suits a demo, but don't enter real data there.
 
+**Option C — GitHub Codespaces (free with GitHub Student / Pro, no card).** Open the repository on GitHub, choose *Code → Codespaces → Create codespace on main*. The first start installs and builds (about 3 minutes); after that the app starts by itself and port 4000 is made public. The link is `https://<codespace-name>-4000.app.github.dev` and stays the same as long as you keep using the same codespace (start it again from github.com/codespaces; don't delete it). A codespace stops after a period of no activity (set "Default idle timeout" up to 240 minutes in GitHub settings → Codespaces), and data entered in it is kept between stops.
+
 On a public link anyone who has it can sign in with the demo accounts shown on the login page. Share it only with the client, and stop it when the demo is over.
 
 ## Develop
