@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 if [ ! -x node_modules/.bin/vite ] || [ ! -d node_modules/express ]; then
   echo "Installing packages (first time only, 1-3 minutes)..."
-  npm ci --no-audit --no-fund || { echo "ERROR: package install failed. Send the lines above for help."; exit 1; }
+  npm ci --include=dev --no-audit --no-fund || { echo "ERROR: package install failed. Send the lines above for help."; exit 1; }
 fi
 if [ ! -f dist-server/index.js ] || [ ! -f dist/index.html ]; then
   echo "Building the app..."
