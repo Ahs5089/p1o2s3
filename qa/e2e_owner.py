@@ -1,0 +1,68 @@
+from playwright.sync_api import sync_playwright
+import json, re
+B='http://localhost:4000'
+errs=[]
+def sel_opt(pg, label_text, option_contains):
+    s = pg.locator('label', has_text=label_text).locator('..').locator('select').first
+    opts = s.locator('option').all_inner_texts()
+    s.select_option(label=next(o for o in opts if option_contains in o))
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    pg=b.new_page(viewport={'width':1440,'height':900})
+    pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    pg.on('response', lambda r: r.status>=400 and '/api/' in r.url and '/auth/me' not in r.url and errs.append(f'{r.status} {r.url}'))
+    pg.goto(B+'/login'); pg.fill('#email','manager@demo.pk'); pg.fill('#password','Demo@12345'); pg.click('form button.btn-primary'); pg.wait_for_url(B+'/')
+    # ── Tax invoice
+    pg.goto(B+'/sales/invoice/new'); pg.wait_for_load_state('networkidle')
+    sel_opt(pg, 'Customer', 'Hamza Solar Works')
+    pg.wait_for_timeout(300)
+    pg.get_by_placeholder('Search product, SKU or scan barcode…').fill('Jinko'); pg.wait_for_timeout(500); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    pg.locator('input[aria-label=Quantity]').first.fill('10')
+    pg.get_by_placeholder('Search product, SKU or scan barcode…').fill('INV-IX'); pg.wait_for_timeout(500); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    totals = pg.get_by_text('Invoice total').locator('..').inner_text()
+    print('invoice totals panel:', totals.replace('\n',' '))
+    pg.screenshot(path='/tmp/shots/e2e_invoice.png', full_page=True)
+    pg.get_by_role('button', name='Post invoice').click(); pg.wait_for_url(re.compile(r'/sales/\d+$')); pg.wait_for_load_state('networkidle')
+    print('posted:', pg.locator('h1').inner_text())
+    # ── PO → GRN → PI
+    pg.goto(B+'/purchasing/orders/new'); pg.wait_for_load_state('networkidle')
+    sel_opt(pg, 'Vendor', 'Metro Beverages')
+    pg.get_by_placeholder('Search product, SKU or scan barcode…').fill('Pepsi 1.5'); pg.wait_for_timeout(500); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    pg.locator('input[aria-label=Quantity]').first.fill('240')
+    pg.get_by_role('button', name='Save order').click(); pg.wait_for_url(re.compile(r'/purchasing/orders/\d+$')); pg.wait_for_load_state('networkidle')
+    print('PO:', pg.locator('h1').inner_text())
+    pg.get_by_role('button', name='Receive goods (GRN)').click(); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(600)
+    pg.locator('input[aria-label=Quantity]').first.fill('200')
+    pg.get_by_role('button', name='Save GRN').click(); pg.wait_for_url(re.compile(r'/purchasing/grns/\d+$')); pg.wait_for_load_state('networkidle')
+    print('GRN:', pg.locator('h1').inner_text())
+    pg.get_by_role('button', name='Enter vendor bill').click(); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Post invoice').click(); pg.wait_for_url(re.compile(r'/purchasing/invoices/\d+$')); pg.wait_for_load_state('networkidle')
+    print('PI:', pg.locator('h1').inner_text())
+    pg.goto(B+'/purchasing/orders'); pg.wait_for_load_state('networkidle')
+    print('PO status row:', pg.locator('tbody tr').first.inner_text().replace('\n',' | '))
+    # ── Quotation → order → challan → invoice
+    pg.goto(B+'/sales/docs/quotations/new'); pg.wait_for_load_state('networkidle')
+    sel_opt(pg, 'Customer', 'Usman Builders')
+    pg.get_by_placeholder('Search product, SKU or scan barcode…').fill('FAN-RY'); pg.wait_for_timeout(500); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    pg.locator('input[aria-label=Quantity]').first.fill('12')
+    pg.get_by_role('button', name='Save').click(); pg.wait_for_url(re.compile(r'/sales/docs/quotations/\d+$')); pg.wait_for_load_state('networkidle')
+    print('QTN:', pg.locator('h1').inner_text())
+    pg.get_by_role('button', name='Accepted').click(); pg.wait_for_timeout(500)
+    pg.get_by_role('button', name='To sale order').click(); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Save').click(); pg.wait_for_url(re.compile(r'/sales/docs/orders/\d+$')); pg.wait_for_load_state('networkidle')
+    print('SO:', pg.locator('h1').inner_text())
+    pg.get_by_role('button', name='Dispatch (challan)').click(); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Dispatch (reduces stock)').click(); pg.wait_for_url(re.compile(r'/sales/docs/challans/\d+$')); pg.wait_for_load_state('networkidle')
+    print('DC:', pg.locator('h1').inner_text())
+    pg.get_by_role('button', name='Create invoice').click(); pg.wait_for_url(B+'/sales/invoice/new'); pg.wait_for_load_state('networkidle'); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Post invoice').click(); pg.wait_for_url(re.compile(r'/sales/\d+$')); pg.wait_for_load_state('networkidle')
+    print('SI from DC:', pg.locator('h1').inner_text(), '|', pg.get_by_text('From DC-').count() > 0)
+    # ── Receipt voucher
+    pg.goto(B+'/customers'); pg.wait_for_load_state('networkidle'); pg.get_by_text('Usman Builders').first.click(); pg.wait_for_load_state('networkidle')
+    pg.get_by_role('button', name='Receive payment').click(); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='Post voucher').click(); pg.wait_for_timeout(800)
+    print('balance after receipt:', pg.get_by_text('Balance receivable').locator('..').locator('..').inner_text().replace('\n',' '))
+    # integrity
+    print('integrity:', pg.evaluate("fetch('/api/system/integrity').then(r=>r.json()).then(d=>[d.journals.ok,d.trialBalance.ok,d.stock.ok,d.inventory])"))
+    b.close()
+print('ERRORS', json.dumps(errs) if errs else 'none')

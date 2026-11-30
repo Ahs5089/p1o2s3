@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-ink-50 text-ink-900; font-feature-settings: 'cv11', 'ss01'; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-1; }
+  input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type='number'] { -moz-appearance: textfield; }
+  /* Grid and flex children may shrink below their content, so wide content scrolls inside its card instead of widening the page. */
+  .grid > * { min-width: 0; }
+  select.input { @apply truncate pr-8; }
+  .urdu { font-family: 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Nastaliq Urdu', 'Segoe UI', serif; direction: rtl; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 h-9 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap select-none; }
+  .btn-sm { @apply h-8 px-2.5 text-xs; }
+  .btn-lg { @apply h-11 px-5 text-base; }
+  .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm; }
+  .btn-secondary { @apply bg-white text-ink-800 border border-ink-200 hover:bg-ink-50 active:bg-ink-100 shadow-sm; }
+  .btn-ghost { @apply text-ink-600 hover:bg-ink-100 hover:text-ink-900; }
+  .btn-danger { @apply bg-red-600 text-white hover:bg-red-700 shadow-sm; }
+  .btn-success { @apply bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm; }
+  .input { @apply block w-full h-9 rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none disabled:bg-ink-50 disabled:text-ink-500; }
+  textarea.input { @apply h-auto py-2; }
+  .label { @apply block text-xs font-medium text-ink-600 mb-1; }
+  .card { @apply bg-white rounded-xl border border-ink-200/80 shadow-card; }
+  .table { @apply w-full text-sm; }
+  .table th { @apply text-left text-[11px] font-semibold uppercase tracking-wide text-ink-500 bg-ink-50/80 px-3 py-2.5 border-b border-ink-200 whitespace-nowrap; }
+  .table td { @apply px-3 py-2.5 border-b border-ink-100 text-ink-800 align-middle whitespace-nowrap; }
+  .table td.wrap { @apply whitespace-normal min-w-[14rem]; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table tbody tr.clickable { @apply cursor-pointer hover:bg-brand-50/50; }
+  .num { @apply text-right tabular-nums; }
+  .kbd { @apply inline-flex items-center rounded border border-ink-200 bg-ink-50 px-1.5 text-[10px] font-semibold text-ink-500; }
+}
+
+/* Phones: plain tables with a header become one labelled card per row (labels come from lib/stackTables.ts). */
+@media (max-width: 767px) {
+  .table:not(.no-stack):has(thead) thead { display: none; }
+  .table:not(.no-stack):has(thead) tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; row-gap: 0.375rem; padding: 0.75rem; border-bottom: 1px solid theme('colors.ink.100'); }
+  .table:not(.no-stack):has(thead) tbody tr:last-child { border-bottom: 0; }
+  .table:not(.no-stack):has(thead) tbody td { display: block; padding: 0; border: 0; white-space: normal; min-width: 0; text-align: left; overflow-wrap: anywhere; font-size: 0.8125rem; }
+  .table:not(.no-stack):has(thead) tbody td:first-child, .table:not(.no-stack):has(thead) tbody td.stack-full, .table:not(.no-stack):has(thead) tbody td[colspan] { grid-column: 1 / -1; font-size: 0.875rem; }
+  .table:not(.no-stack):has(thead) tbody td.stack-hide { display: none; }
+  .table:not(.no-stack):has(thead) tbody td[data-label]:not([data-label=''])::before { content: attr(data-label); display: block; font-size: 11px; line-height: 1rem; font-weight: 400; color: theme('colors.ink.500'); text-transform: none; }
+  .table:not(.no-stack):has(thead) tbody td:first-child::before, .table:not(.no-stack):has(thead) tbody td.stack-full::before { content: none !important; }
+  .table:not(.no-stack):has(thead) tbody td:empty { display: none; }
+  .table:not(.no-stack):has(thead) tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.625rem 0.75rem; }
+  .table:not(.no-stack):has(thead) tfoot td { display: block; padding: 0 !important; border: 0 !important; white-space: normal; }
+  .table:not(.no-stack):has(thead) tfoot td:empty { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .table.stack-lg:has(thead) thead { display: none; }
+  .table.stack-lg:has(thead) tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; row-gap: 0.375rem; padding: 0.75rem; border-bottom: 1px solid theme('colors.ink.100'); }
+  .table.stack-lg:has(thead) tbody tr:last-child { border-bottom: 0; }
+  .table.stack-lg:has(thead) tbody td { display: block; padding: 0; border: 0; white-space: normal; min-width: 0; text-align: left; overflow-wrap: anywhere; font-size: 0.8125rem; }
+  .table.stack-lg:has(thead) tbody td:first-child, .table.stack-lg:has(thead) tbody td.stack-full, .table.stack-lg:has(thead) tbody td[colspan] { grid-column: 1 / -1; font-size: 0.875rem; }
+  .table.stack-lg:has(thead) tbody td.stack-hide { display: none; }
+  .table.stack-lg:has(thead) tbody td[data-label]:not([data-label=''])::before { content: attr(data-label); display: block; font-size: 11px; line-height: 1rem; font-weight: 400; color: theme('colors.ink.500'); text-transform: none; }
+  .table.stack-lg:has(thead) tbody td:first-child::before, .table.stack-lg:has(thead) tbody td.stack-full::before { content: none !important; }
+  .table.stack-lg:has(thead) tbody td:empty { display: none; }
+  .table.stack-lg:has(thead) tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.625rem 0.75rem; }
+  .table.stack-lg:has(thead) tfoot td { display: block; padding: 0 !important; border: 0 !important; white-space: normal; }
+  .table.stack-lg:has(thead) tfoot td:empty { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .table.stack-lg:has(thead) tbody tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media print {
+  @page { margin: 10mm; }
+  body { background: white !important; }
+  .no-print { display: none !important; }
+}
+
+@keyframes slidein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

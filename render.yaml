@@ -1,0 +1,19 @@
+# Render Blueprint: free demo instance. The database lives on Render's temporary disk,
+# so it is re-created with fresh demo data whenever the service restarts or wakes from sleep.
+services:
+  - type: web
+    name: pos-erp-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build
+    startCommand: node --disable-warning=ExperimentalWarning dist-server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
