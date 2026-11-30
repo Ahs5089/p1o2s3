@@ -11,6 +11,6 @@
     "TRUST_PROXY": "1",
     "NODE_ENV": "production"
   },
-  "postCreateCommand": "npm ci --no-audit --no-fund && npm run build",
+  "postCreateCommand": "npm ci --no-audit --no-fund && npm run build || true",
   "postStartCommand": "bash .devcontainer/start.sh"
 }
